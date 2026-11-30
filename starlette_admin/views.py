@@ -581,13 +581,17 @@ class BaseModelView(BaseView, Generic[FieldReferenceT]):
         exclude_fields_from_edit: List of fields to exclude from editing page.
         exclude_fields_from_filter: List of fields to exclude from the filter
             builder and the `filter` query parameter.
-        searchable_fields: List of searchable fields.
+        searchable_fields: List of searchable fields. When `None` (the default),
+            each field's `searchable` flag is preserved; when set, it overrides
+            field-level `searchable` settings.
         filterable_fields: List of fields offered in the list page's filter
             builder (and accepted in the `filter` query parameter). Defaults
             to `None`, meaning every queryable field with `filterable=True`
             (which excludes `ComputedField` and `PasswordField` by default)
             not listed in `exclude_fields_from_filter`.
-        sortable_fields: List of sortable fields.
+        sortable_fields: List of sortable fields. When `None` (the default),
+            each field's `orderable` flag is preserved; when set, it overrides
+            field-level `orderable` settings.
         fields_default_sort: Initial order (sort) to apply to the table.
             Should be a sequence of field names or a tuple of
             (field name, True/False to indicate the sort direction).
@@ -804,9 +808,10 @@ class BaseModelView(BaseView, Generic[FieldReferenceT]):
             if not isinstance(field, CollectionField):
                 self._all_fields.append(field)
                 all_field_names.append(name)
-                field.searchable = (self.searchable_fields is None) or (
-                    name in self.searchable_fields
-                )
+                if self.searchable_fields is not None:
+                    field.searchable = name in self.searchable_fields
+                else:
+                    field.searchable = bool(field.searchable)
                 if (
                     isinstance(field, ComputedField)
                     or name in self.exclude_fields_from_filter
@@ -818,9 +823,10 @@ class BaseModelView(BaseView, Generic[FieldReferenceT]):
                     field.filterable = bool(
                         field.filterable
                     ) and self._is_filterable_by_default(field, name)
-                field.orderable = (self.sortable_fields is None) or (
-                    name in self.sortable_fields
-                )
+                if self.sortable_fields is not None:
+                    field.orderable = name in self.sortable_fields
+                else:
+                    field.orderable = bool(field.orderable)
                 field.inline_editable = name in (self.inline_editable_fields or [])
         if not self.pk_attr:
             _log.warning(
@@ -828,9 +834,9 @@ class BaseModelView(BaseView, Generic[FieldReferenceT]):
                 self.key,
             )
         if self.searchable_fields is None:
-            self.searchable_fields = all_field_names[:]
+            self.searchable_fields = [f._name for f in self._all_fields if f.searchable]
         if self.sortable_fields is None:
-            self.sortable_fields = all_field_names[:]
+            self.sortable_fields = [f._name for f in self._all_fields if f.orderable]
         if self.fields_default_sort is None and self.pk_attr:
             self.fields_default_sort = self._pk_attrs()
         _log.debug(

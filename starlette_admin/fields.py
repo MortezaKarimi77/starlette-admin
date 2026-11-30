@@ -128,9 +128,11 @@ class BaseField:
         exclude_from_export: If `True`, excludes the field when exporting data.
         exclude_from_import: If `True`, ignores the field when importing data.
         searchable: If `True`, the field is included in search queries.
+            Overridden when the view sets `searchable_fields`.
         filterable: If `True`, the field is offered in the list page's filter
             builder (and accepted in the `filter` query parameter).
         orderable: If `True`, allows sorting by this field in the list view.
+            Overridden when the view sets `sortable_fields`.
         inline_editable: If `True`, this field can be edited inline from the
             list page. Set automatically by the view from
             `BaseModelView.inline_editable_fields`; do not set directly.
