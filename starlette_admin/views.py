@@ -1716,6 +1716,7 @@ class BaseModelView(BaseView, Generic[FieldReferenceT]):
 
         Raises:
             FormValidationError: To surface field-level errors to the user.
+            ActionFailed: To abort with a form- or operation-level error message.
 
         Examples:
             ```python
@@ -1744,6 +1745,10 @@ class BaseModelView(BaseView, Generic[FieldReferenceT]):
             request: The request being processed.
             data: Dictionary containing converted form data.
             obj: The object about to be created.
+
+        Raises:
+            FormValidationError: To abort creation with field-level errors.
+            ActionFailed: To abort creation with a form-level error message.
         """
 
     @abstractmethod
@@ -1794,6 +1799,10 @@ class BaseModelView(BaseView, Generic[FieldReferenceT]):
             request: The request being processed.
             data: Dictionary containing converted form data.
             obj: The object about to be edited.
+
+        Raises:
+            FormValidationError: To abort editing with field-level errors.
+            ActionFailed: To abort editing with a form-level error message.
         """
 
     @abstractmethod
@@ -1842,6 +1851,9 @@ class BaseModelView(BaseView, Generic[FieldReferenceT]):
         Args:
             request: The request being processed.
             obj: The object about to be deleted.
+
+        Raises:
+            ActionFailed: To abort deletion with a user-facing error message.
         """
 
     @abstractmethod
